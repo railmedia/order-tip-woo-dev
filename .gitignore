@@ -1,0 +1,95 @@
+# Wordpress - ignore core, configuration, examples, uploads and logs.
+# https://github.com/github/gitignore/blob/main/WordPress.gitignore
+
+# Development
+node_modules/
+vendor/
+.idea/
+
+# Core
+#
+# Note: if you want to stage/commit WP core files
+# you can delete this whole section/until Configuration.
+/wp-admin/
+/wp-cache/
+/wp-content/advanced-cache.php
+/wp-content/debug.log
+/wp-content/index.php
+/wp-content/mysql.sql
+/wp-content/object-cache.php
+/wp-content/ai1wm-backups/
+/wp-content/aiowps_backups/
+/wp-content/backups-dup-lite/
+/wp-content/cache
+/wp-content/languages/
+/wp-content/mc_data/
+/wp-content/mu-plugins/
+/wp-content/mu-plugins.bk/
+/wp-content/resources/
+/wp-content/upgrade/
+/wp-content/upgrade-temp-backup/
+/wp-content/wp-bruiser/
+/wp-content/plugins/index.php
+/wp-content/themes/index.php
+/wp-includes/
+/.quarantine
+/.tmb
+/htt231
+/cw-init-single-site.sh
+/apple-touch-icon*
+/favicon.ico
+/google*.html
+/index.php
+/license.txt
+/liesmich.html
+/letsgo.zip
+/malcare-waf.php
+/readme.html
+/robots.txt
+/wp-*.php
+/xmlrpc.php
+/*.sql
+/docs
+
+.claude
+.env*
+logs
+initdb
+docker-compose.override.yml
+
+# Configuration
+wp-config.php
+
+acf-json
+
+*.zip
+
+# Themes
+/wp-content/themes/*
+# !/wp-content/themes/THEME_NAME_HERE
+
+# Example plugin
+/wp-content/plugins/*
+!/wp-content/plugins/order-tip-woo*
+#!/wp-content/plugins/PLUGIN_NAME_HERE/ # Uncomment to whitelist a plugin
+
+# Uploads
+/wp-content/uploads/
+
+# Log files
+*.log
+
+# htaccess
+/.htaccess
+
+# All plugins
+#
+# Note: If you wish to whitelist plugins,
+# uncomment the next line
+#/wp-content/plugins
+
+# All themes
+#
+# Note: If you wish to whitelist themes,
+# uncomment the next line
+#/wp-content/themes

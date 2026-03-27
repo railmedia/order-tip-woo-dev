@@ -1,0 +1,30 @@
+name: Sync order-tip-woo plugin repo
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'wp-content/order-tip-woo/**'
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout dev repo
+        uses: actions/checkout@v4
+
+      - name: Push to order-tip-woo repo
+        run: |
+          git config --global user.email "github-actions@github.com"
+          git config --global user.name "GitHub Actions"
+
+          git clone https://x-access-token:${{ secrets.PLUGIN_REPO_TOKEN }}@github.com/railmedia/order-tip-woo.git target-repo
+
+          rsync -av --delete wp-content/order-tip-woo/ target-repo/
+
+          cd target-repo
+          git add -A
+          git diff --cached --quiet && echo "No changes" && exit 0
+          git commit -m "Sync from order-tip-woo-dev @ ${{ github.sha }}"
+          git push

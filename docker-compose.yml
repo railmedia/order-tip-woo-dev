@@ -1,0 +1,86 @@
+services:
+  db:
+    image: mariadb:10.11
+    container_name: ordertipwoo_db
+    restart: unless-stopped
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${MYSQL_DATABASE}
+      MARIADB_USER: ${MYSQL_USER}
+      MARIADB_PASSWORD: ${MYSQL_PASSWORD}
+    networks:
+      - app_network
+
+  app:
+    image: wordpress:php8.5-fpm
+    container_name: ordertipwoo_php
+    restart: unless-stopped
+    depends_on:
+      - db
+    volumes:
+      - wordpress_data:/var/www/html
+      - ./wp-content:/var/www/html/wp-content
+      - ./config/php.ini:/usr/local/etc/php/conf.d/custom.ini
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: ${MYSQL_DATABASE}
+      WORDPRESS_DB_USER: ${MYSQL_USER}
+      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
+      WORDPRESS_TABLE_PREFIX: ${DB_PREFIX}
+    networks:
+      - app_network
+
+  nginx:
+    image: nginx:alpine
+    container_name: ordertipwoo_nginx
+    restart: unless-stopped
+    depends_on:
+      - app
+    volumes:
+      - wordpress_data:/var/www/html:ro
+      - ./wp-content:/var/www/html/wp-content:ro
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./logs/nginx:/var/log/nginx
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.ordertipwoo.rule=Host(`${APP_DOMAIN}`)"
+      - "traefik.http.routers.ordertipwoo.entrypoints=websecure"
+      - "traefik.http.routers.ordertipwoo.tls.certresolver=le"
+      - "traefik.http.services.ordertipwoo.loadbalancer.server.port=80"
+      - "traefik.docker.network=proxy"
+    networks:
+      - app_network
+      - proxy
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: ordertipwoo_pma
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 128M
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.ordertipwoo-pma.rule=Host(`${PMA_DOMAIN}`)"
+      - "traefik.http.routers.ordertipwoo-pma.entrypoints=websecure"
+      - "traefik.http.routers.ordertipwoo-pma.tls.certresolver=le"
+      - "traefik.http.services.ordertipwoo-pma.loadbalancer.server.port=80"
+      - "traefik.docker.network=proxy"
+    networks:
+      - app_network
+      - proxy
+networks:
+  app_network:
+    driver: bridge
+  proxy:
+    external: true
+
+volumes:
+  db_data:
+  wordpress_data:
